@@ -52,11 +52,11 @@ class Lamba : Cihaz, IAyarlanabilir{
     
     private int parlaklik;
 
-    public int Parlaklik{
+    public int Parlaklik{ 
         get {
             return parlaklik;
         }
-        set{
+        private set{
             if(1<= parlaklikDegeri && parlaklikDegeri <=100){
                 parlaklik = parlaklikDegeri;
                 
@@ -79,6 +79,9 @@ class Lamba : Cihaz, IAyarlanabilir{
     public void Ayarla(){
         Console.WriteLine("Parlakligi ayarla:");
         Console.ReadLine();
+        
+
+
         Parlaklik= yeniParlaklik;
     }
 
@@ -101,7 +104,7 @@ class Klima: Cihaz, IAyarlanabilir{
         get{
             return istenenSicaklik;
         }
-        set{
+        private set{
             if (16<=sicaklikDegeri&& sicaklikDegeri<=30){
                 istenenSicaklik= sicaklikDegeri;
                 Console.WriteLine($"{Ad} sıcakliği {istenenSicaklik} olarak ayarlandı.");
