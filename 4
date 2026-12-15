@@ -1,0 +1,559 @@
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+
+interface IBildirimServisi
+{
+    void BildirimGonder(string mesaj);
+}
+
+class KonsolBildirimServisi : IBildirimServisi
+{
+    public void BildirimGonder(string mesaj)
+    {
+        Console.WriteLine($"Bildirim: {mesaj}");
+    }
+}
+
+interface IKayitServisi
+{
+    void KayitEkle(string islem);
+    void GecmisiGoster();
+}
+
+class DosyaKayitServisi : IKayitServisi
+{
+    private string _dosyaYolu;
+
+    public DosyaKayitServisi(string dosyaYolu = "islem_gecmisi.txt")
+    {
+        _dosyaYolu = dosyaYolu;
+    }
+
+    public void KayitEkle(string islem)
+    {
+        try
+        {
+            File.AppendAllText(_dosyaYolu, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} - {islem}{Environment.NewLine}");
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine($"Kayıt yazılamadı.");
+        }
+    }
+
+    public void GecmisiGoster()
+    {
+        if (!File.Exists(_dosyaYolu))
+        {
+            Console.WriteLine("Kayıt Yok.");
+            return;
+        }
+
+        try
+        {
+            string[] kayitlar = File.ReadAllLines(_dosyaYolu);
+            if (kayitlar.Length == 0)
+            {
+                Console.WriteLine("Kayıt Yok.");
+                return;
+            }
+            Console.WriteLine("İşlem Geçmişi:");
+            foreach (string kayit in kayitlar)
+            {
+                Console.WriteLine(kayit);
+            }
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine($"Hata: {e.Message}");
+        }
+    }
+}
+
+interface IAyarlanabilir
+{
+    string Ayarla();
+}
+
+abstract class Cihaz
+{
+    public int Kimlik { get; private set; }
+    public string Ad { get; private set; }
+    public bool AcikMi { get; private set; }
+
+    public Cihaz(int kimlik, string ad)
+    {
+        Kimlik = kimlik;
+        Ad = ad;
+        AcikMi = false;
+    }
+
+    public bool Ac()
+    {
+        if (AcikMi)
+        {
+            Console.WriteLine("Cihaz zaten açık.");
+            return false;
+        }
+        AcikMi = true;
+        return true;
+    }
+
+    public bool Kapat()
+    {
+        if (!AcikMi)
+        {
+            Console.WriteLine("Cihaz zaten kapalı.");
+            return false;
+        }
+        AcikMi = false;
+        return true;
+    }
+
+    public virtual void BilgileriGoster()
+    {
+        string durum = AcikMi ? "Açık" : "Kapalı";
+        Console.WriteLine($"Kimlik: {Kimlik}, Ad: {Ad}, Durum: {durum}");
+    }
+}
+
+class Lamba : Cihaz, IAyarlanabilir
+{
+    private int parlaklik;
+
+    public int Parlaklik
+    {
+        get { return parlaklik; }
+        set
+        {
+            if (1 <= value && value <= 100)
+            {
+                parlaklik = value;
+            }
+            else
+            {
+                Console.WriteLine("Geçerli bir değer girin.");
+            }
+        }
+    }
+
+    public Lamba(int kimlik, string ad) : base(kimlik, ad)
+    {
+        parlaklik = 50;
+    }
+
+    public string Ayarla()
+    {
+        Console.WriteLine("Parlaklığı ayarla:");
+        if (int.TryParse(Console.ReadLine(), out int yeniParlaklik) && yeniParlaklik >= 1 && yeniParlaklik <= 100)
+        {
+            Parlaklik = yeniParlaklik;
+            return $"Yeni {Ad} parlaklığı: %{parlaklik}";
+        }
+        else
+        {
+            Console.WriteLine("Geçersiz Değer");
+            return null;
+        }
+    }
+
+    public override void BilgileriGoster()
+    {
+        string durum = AcikMi ? "Açık" : "Kapalı";
+        Console.WriteLine($"Kimlik: {Kimlik}, Ad: {Ad}, Tür: Lamba, Durum: {durum}, Parlaklık: %{Parlaklik}");
+    }
+}
+
+class Klima : Cihaz, IAyarlanabilir
+{
+    private int istenenSicaklik;
+
+    public int IstenenSicaklik
+    {
+        get { return istenenSicaklik; }
+        set
+        {
+            if (16 <= value && value <= 30)
+            {
+                istenenSicaklik = value;
+            }
+            else
+            {
+                Console.WriteLine("Geçerli bir değer girin.");
+            }
+        }
+    }
+
+    public Klima(int kimlik, string ad) : base(kimlik, ad)
+    {
+        istenenSicaklik = 24;
+    }
+
+    public string Ayarla()
+    {
+        Console.WriteLine("Sıcaklık girin:");
+        if (int.TryParse(Console.ReadLine(), out int yeniSicaklik) && yeniSicaklik >= 16 && yeniSicaklik <= 30)
+        {
+            IstenenSicaklik = yeniSicaklik;
+            return $"{Ad} sıcaklığı: {istenenSicaklik}C";
+        }
+        else
+        {
+            Console.WriteLine("Geçersiz Değer");
+            return null;
+        }
+    }
+
+    public override void BilgileriGoster()
+    {
+        string durum = AcikMi ? "Açık" : "Kapalı";
+        Console.WriteLine($"Kimlik: {Kimlik}, Ad: {Ad}, Tür: Klima, Durum: {durum}, Sıcaklık: {IstenenSicaklik}°C");
+    }
+}
+
+class GuvenlikSistemi : Cihaz
+{
+    public GuvenlikSistemi(int kimlik, string ad) : base(kimlik, ad)
+    {
+    }
+
+    public override void BilgileriGoster()
+    {
+        string durum = AcikMi ? "Açık" : "Kapalı";
+        Console.WriteLine($"Kimlik: {Kimlik}, Ad: {Ad}, Tür: Güvenlik Sistemi, Durum: {durum}");
+    }
+}
+
+interface ISenaryo
+{
+    string Ad { get; }
+    void Calistir(CihazYoneticisi yonetici);
+}
+
+class EvdenCikisSenaryosu : ISenaryo
+{
+    public string Ad => "Evden Çıkış";
+
+    public void Calistir(CihazYoneticisi yonetici)
+    {
+        foreach (Cihaz cihaz in yonetici.CihazlariGetir())
+        {
+            if ((cihaz is Lamba || cihaz is Klima) && cihaz.AcikMi)
+            {
+                yonetici.CihazKapa(cihaz.Kimlik);
+            }
+            else if (cihaz is GuvenlikSistemi && !cihaz.AcikMi)
+            {
+                yonetici.CihazAc(cihaz.Kimlik);
+            }
+        }
+    }
+}
+
+class GeceSenaryosu : ISenaryo
+{
+    public string Ad => "Gece";
+
+    public void Calistir(CihazYoneticisi yonetici)
+    {
+        foreach (Cihaz cihaz in yonetici.CihazlariGetir())
+        {
+            if (cihaz is Lamba && cihaz.AcikMi)
+            {
+                yonetici.CihazKapa(cihaz.Kimlik);
+            }
+            else if ((cihaz is Klima || cihaz is GuvenlikSistemi) && !cihaz.AcikMi)
+            {
+                yonetici.CihazAc(cihaz.Kimlik);
+            }
+        }
+    }
+}
+
+class CihazYoneticisi
+{
+    private List<Cihaz> _cihazlar;
+    private IBildirimServisi _bildirimServisi;
+    private IKayitServisi _kayitServisi;
+
+    public CihazYoneticisi(IBildirimServisi bildirimServisi, IKayitServisi kayitServisi)
+    {
+        _bildirimServisi = bildirimServisi;
+        _kayitServisi = kayitServisi;
+        _cihazlar = new List<Cihaz>();
+    }
+
+    public void CihazEkle(Cihaz yeniCihaz, bool bildirimIstek = true)
+    {
+        if (CihazBul(yeniCihaz.Kimlik) != null)
+        {
+            Console.WriteLine("Cihaz zaten mevcut.");
+            return;
+        }
+        _cihazlar.Add(yeniCihaz);
+        if (bildirimIstek)
+        {
+            _bildirimServisi.BildirimGonder($"{yeniCihaz.Ad} eklendi.");
+            _kayitServisi.KayitEkle($"{yeniCihaz.Ad} eklendi.");
+        }
+    }
+
+    public Cihaz CihazBul(int kimlik)
+    {
+        foreach (Cihaz cihaz in _cihazlar)
+        {
+            if (cihaz.Kimlik == kimlik)
+            {
+                return cihaz;
+            }
+        }
+        return null;
+    }
+
+    public List<Cihaz> CihazlariGetir()
+    {
+        return _cihazlar;
+    }
+
+    public void CihazlariListele()
+    {
+        if (_cihazlar.Count == 0)
+        {
+            Console.WriteLine("Herhangi bir cihaz bulunmamakta.");
+            return;
+        }
+        foreach (Cihaz cihaz in _cihazlar)
+        {
+            cihaz.BilgileriGoster();
+        }
+    }
+
+    public void CihazAc(int kimlik)
+    {
+        Cihaz cihaz = CihazBul(kimlik);
+        if (cihaz == null)
+        {
+            Console.WriteLine("Cihaz bulunamadı.");
+            return;
+        }
+        if (cihaz.Ac())
+        {
+            _bildirimServisi.BildirimGonder($"{cihaz.Ad} açılıyor.");
+            _kayitServisi.KayitEkle($"{cihaz.Ad} açıldı.");
+        }
+    }
+
+    public void CihazKapa(int kimlik)
+    {
+        Cihaz cihaz = CihazBul(kimlik);
+        if (cihaz == null)
+        {
+            Console.WriteLine("Cihaz bulunamadı.");
+            return;
+        }
+        if (cihaz.Kapat())
+        {
+            _bildirimServisi.BildirimGonder($"{cihaz.Ad} kapanıyor.");
+            _kayitServisi.KayitEkle($"{cihaz.Ad} kapandı.");
+        }
+    }
+
+    public void CihazAyarla(int kimlik)
+    {
+        Cihaz cihaz = CihazBul(kimlik);
+        if (cihaz == null)
+        {
+            Console.WriteLine("Cihaz bulunamadı.");
+            return;
+        }
+        if (cihaz is IAyarlanabilir ayarlanabilirCihaz)
+        {
+            if (!cihaz.AcikMi)
+            {
+                Console.WriteLine($"{cihaz.Ad} kapalı.");
+                return;
+            }
+            string sonuc = ayarlanabilirCihaz.Ayarla();
+            if (sonuc != null)
+            {
+                _bildirimServisi.BildirimGonder(sonuc);
+                _kayitServisi.KayitEkle(sonuc);
+            }
+        }
+        else
+        {
+            Console.WriteLine($"{cihaz.Ad} ayarlanamaz");
+        }
+    }
+
+    public void SenaryoCalistir(ISenaryo senaryo)
+    {
+        senaryo.Calistir(this);
+        _bildirimServisi.BildirimGonder($"{senaryo.Ad} çalıştırılıyor.");
+        _kayitServisi.KayitEkle($"{senaryo.Ad} çalıştırılıyor.");
+    }
+}
+
+class Program
+{
+    static List<ISenaryo> senaryolar = new List<ISenaryo>();
+
+    static void Main(string[] args)
+    {
+        IBildirimServisi bildirimServisi = new KonsolBildirimServisi();
+        IKayitServisi kayitServisi = new DosyaKayitServisi("islem_gecmisi.txt");
+        CihazYoneticisi yonetici = new CihazYoneticisi(bildirimServisi, kayitServisi);
+
+        senaryolar.Add(new EvdenCikisSenaryosu());
+        senaryolar.Add(new GeceSenaryosu());
+
+        yonetici.CihazEkle(new Lamba(1, "XXX Lambası"), false);
+        yonetici.CihazEkle(new Klima(2, "XXX Kliması"), false);
+        yonetici.CihazEkle(new GuvenlikSistemi(3, "XXX Kamerası"), false);
+
+        while (true)
+        {
+            Console.WriteLine("1-Cihazları Listele");
+            Console.WriteLine("2-Yeni Cihaz Ekle");
+            Console.WriteLine("3-Cihazı Aç");
+            Console.WriteLine("4-Cihazı Kapat");
+            Console.WriteLine("5-Cihaz Ayarla");
+            Console.WriteLine("6-Senaryo Çalıştır");
+            Console.WriteLine("7-İşlem Geçmişini Göster");
+            Console.WriteLine("0-Çıkış");
+            Console.WriteLine("Seçim Yap:");
+
+            string secim = Console.ReadLine();
+            Console.WriteLine();
+
+            switch (secim)
+            {
+                case "1":
+                    yonetici.CihazlariListele();
+                    break;
+                case "2":
+                    YeniEkle(yonetici);
+                    break;
+                case "3":
+                    Console.WriteLine("ID:");
+                    if (int.TryParse(Console.ReadLine(), out int acID))
+                    {
+                        yonetici.CihazAc(acID);
+                    }
+                    else
+                    {
+                        Console.WriteLine("Geçerli bir sayı girin.");
+                    }
+                    break;
+                case "4":
+                    Console.WriteLine("ID:");
+                    if (int.TryParse(Console.ReadLine(), out int kapatID))
+                    {
+                        yonetici.CihazKapa(kapatID);
+                    }
+                    else
+                    {
+                        Console.WriteLine("Geçerli bir sayı girin.");
+                    }
+                    break;
+                case "5":
+                    Console.WriteLine("ID:");
+                    if (int.TryParse(Console.ReadLine(), out int ayarID))
+                    {
+                        yonetici.CihazAyarla(ayarID);
+                    }
+                    else
+                    {
+                        Console.WriteLine("Geçerli bir sayı girin.");
+                    }
+                    break;
+                case "6":
+                    SenaryoSec(yonetici);
+                    break;
+                case "7":
+                    kayitServisi.GecmisiGoster();
+                    break;
+                case "0":
+                    Console.WriteLine("Çıkılıyor...");
+                    return;
+                default:
+                    Console.WriteLine("Geçerli bir seçim yapın.");
+                    break;
+            }
+
+            Console.WriteLine();
+        }
+    }
+
+    static void YeniEkle(CihazYoneticisi yonetici)
+    {
+        Console.WriteLine("ID:");
+        if (!int.TryParse(Console.ReadLine(), out int kimlik))
+        {
+            Console.WriteLine("Geçersiz ID.");
+            return;
+        }
+
+        if (yonetici.CihazBul(kimlik) != null)
+        {
+            Console.WriteLine("Cihaz mevcut.");
+            return;
+        }
+
+        Console.WriteLine("Cihaz Adı: ");
+        string ad = Console.ReadLine();
+        if (string.IsNullOrWhiteSpace(ad))
+        {
+            Console.WriteLine("Cihaz adı boş olamaz.");
+            return;
+        }
+
+        Console.WriteLine("Cihaz Türü (1: Lamba, 2: Klima, 3: Güvenlik Sistemi): ");
+        if (!int.TryParse(Console.ReadLine(), out int turSecim))
+        {
+            Console.WriteLine("Geçersiz seçim.");
+            return;
+        }
+
+        Cihaz yeniCihaz = null;
+        switch (turSecim)
+        {
+            case 1:
+                yeniCihaz = new Lamba(kimlik, ad);
+                break;
+            case 2:
+                yeniCihaz = new Klima(kimlik, ad);
+                break;
+            case 3:
+                yeniCihaz = new GuvenlikSistemi(kimlik, ad);
+                break;
+            default:
+                Console.WriteLine("Geçersiz cihaz türü.");
+                return;
+        }
+
+        yonetici.CihazEkle(yeniCihaz);
+    }
+
+    static void SenaryoSec(CihazYoneticisi yonetici)
+    {
+        for (int i = 0; i < senaryolar.Count; i++)
+        {
+            Console.WriteLine($"{i + 1}-{senaryolar[i].Ad}");
+        }
+        Console.WriteLine("Senaryo seçin:");
+        if (!int.TryParse(Console.ReadLine(), out int senaryoSecim))
+        {
+            Console.WriteLine("Geçerli bir sayı girin.");
+            return;
+        }
+        if (senaryoSecim < 1 || senaryoSecim > senaryolar.Count)
+        {
+            Console.WriteLine("Geçersiz senaryo.");
+            return;
+        }
+        yonetici.SenaryoCalistir(senaryolar[senaryoSecim - 1]);
+    }
+}
