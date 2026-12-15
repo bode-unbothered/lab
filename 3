@@ -293,7 +293,7 @@ class CihazYoneticisi
     }
     public void CihazAyarla(int kimlik)
     {
-        Cihaz cihaz = CihazBUl(kimlik);
+        Cihaz cihaz = CihazBul(kimlik);
         if (cihaz == null)
         {
             Console.WriteLine("Cihaz bulunamadı.");
@@ -346,7 +346,7 @@ class Program
                     break;
                 case "3":
                     Console.WriteLine("ID:");
-                    if (int.TryParse(Console.ReadLine(), out int acID){
+                    if (int.TryParse(Console.ReadLine(), out int acID)){
                      yonetici.CihazAc(acID);
                     }
                     else{
@@ -355,7 +355,7 @@ class Program
                     break;
                 case "4":
                     Console.WriteLine("ID:");
-                    if (int.TryParse(Console.ReadLine(), out int kapatID){
+                    if (int.TryParse(Console.ReadLine(), out int kapatID)){
                      yonetici.CihazKapa(kapatID);
                     }
                     else{
@@ -364,7 +364,7 @@ class Program
                     break;
                 case "5":
                     Console.WriteLine("ID:");
-                    if (int.TryParse(Console.ReadLine(), out int ayarID){
+                    if (int.TryParse(Console.ReadLine(), out int ayarID)){
                      yonetici.CihazAyarla(ayarID);
                     }
                     else{
@@ -394,7 +394,7 @@ class Program
         }
 
         ConsoleWriteLine("Cihaz Adı: ");
-        string ad = ConsoleReadline();
+        string ad = ConsoleReadLine();
 
         Console.WriteLine("Cihaz Türü(1:Lamba, 2: Klima, 3: Guvenlik Sistemi): ");
         if (int.TryParse(Console.ReadLİne(), out int turSecim)){
